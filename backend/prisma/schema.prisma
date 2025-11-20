@@ -1,0 +1,278 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(uuid())
+  email       String   @unique
+  phone       String   @unique
+  password    String
+  firstName   String
+  lastName    String
+  isVerified  Boolean  @default(false)
+  profileImage String?
+  deviceId    String?
+  deviceToken String?
+  
+  // Emergency contacts
+  emergencyContacts EmergencyContact[]
+  
+  // User settings
+  settings    UserSettings?
+  
+  // Reports and activity
+  scamReports ScamReport[]
+  safetyReports SafetyReport[]
+  deviceSafetyReports DeviceSafetyReport[]
+  financialAlerts FinancialAlert[]
+  
+  // Scam protection
+  protectedNumbers ProtectedNumber[]
+  blockedNumbers BlockedNumber[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("users")
+}
+
+model ScamNumber {
+  id          String   @id @default(uuid())
+  phoneNumber String   @unique
+  name        String?
+  riskScore   Int      // 0-100, higher means more risky
+  scamType    String   // e.g., "Digital Arrest", "Loan Recovery", "Bank Fraud"
+  description String?
+  reportsCount Int     @default(0)
+  isVerified  Boolean  @default(false)
+  region      String?
+  
+  reports     ScamReport[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("scam_numbers")
+}
+
+model ScamReport {
+  id          String   @id @default(uuid())
+  userId      String
+  scamNumberId String?
+  reporterPhone String
+  scamType    String
+  description String
+  location    String?
+  isAnonymous Boolean  @default(false)
+  confidence  Int      @default(50) // 0-100, how confident the reporter is
+  evidence    Json?
+  
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scamNumber  ScamNumber? @relation(fields: [scamNumberId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime @default(now())
+  
+  @@map("scam_reports")
+}
+
+model ScamWebsite {
+  id          String   @id @default(uuid())
+  url         String   @unique
+  domain      String
+  title       String?
+  description String?
+  riskScore   Int
+  scamType    String
+  isPhishing  Boolean  @default(false)
+  isBlocked   Boolean  @default(false)
+  
+  reports     WebsiteReport[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("scam_websites")
+}
+
+model WebsiteReport {
+  id            String @id @default(uuid())
+  userId        String
+  websiteId     String
+  userIp        String?
+  userAgent     String?
+  threatType    String
+  screenshot    String?
+  
+  website       ScamWebsite @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  
+  createdAt     DateTime @default(now())
+  
+  @@map("website_reports")
+}
+
+model EmergencyContact {
+  id          String @id @default(uuid())
+  userId      String
+  name        String
+  phone       String
+  email       String?
+  relation    String
+  
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime @default(now())
+  
+  @@map("emergency_contacts")
+}
+
+model UserSettings {
+  id                    String  @id @default(uuid())
+  userId                String  @unique
+  enableScamAlerts      Boolean @default(true)
+  enableEmergencyMode   Boolean @default(true)
+  enableCallRecording   Boolean @default(false)
+  autoBlockUnknown      Boolean @default(false)
+  enableVoiceAI         Boolean @default(true)
+  language              String  @default("en")
+  privacyMode           Boolean @default(false)
+  
+  user                  User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  
+  @@map("user_settings")
+}
+
+model SafetyReport {
+  id              String   @id @default(uuid())
+  userId          String
+  reportType      String   // daily, weekly, monthly
+  totalThreatsBlocked Int
+  scamCallsBlocked Int
+  phishingSitesBlocked Int
+  safetyScore     Int      // 0-100
+  recommendations String?
+  
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt       DateTime @default(now())
+  
+  @@map("safety_reports")
+}
+
+model DeviceSafetyReport {
+  id                String @id @default(uuid())
+  userId            String
+  threatType        String // spyware, malware, unauthorized_access
+  threatLevel       String // low, medium, high, critical
+  threatDescription String
+  actionTaken       String?
+  appName           String?
+  packageName       String?
+  
+  user              User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt         DateTime @default(now())
+  
+  @@map("device_safety_reports")
+}
+
+model FinancialAlert {
+  id          String   @id @default(uuid())
+  userId      String
+  alertType   String   // suspicious_transaction, high_risk_account, fake_qr_code
+  title       String
+  message     String
+  amount      Decimal?
+  account     String?
+  transactionId String?
+  isResolved  Boolean  @default(false)
+  
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime @default(now())
+  resolvedAt  DateTime?
+  
+  @@map("financial_alerts")
+}
+
+model ProtectedNumber {
+  id          String @id @default(uuid())
+  userId      String
+  number      String
+  isTrusted   Boolean @default(true)
+  notes       String?
+  
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime @default(now())
+  
+  @@map("protected_numbers")
+}
+
+model BlockedNumber {
+  id          String @id @default(uuid())
+  userId      String
+  number      String
+  reason      String
+  isPermanent Boolean @default(false)
+  
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime @default(now())
+  
+  @@map("blocked_numbers")
+}
+
+model GovernmentId {
+  id          String   @id @default(uuid())
+  idType      String   // police, cbi, income_tax, bank, gst
+  idNumber    String
+  name        String?
+  organization String?
+  isVerified  Boolean  @default(false)
+  verificationDate DateTime?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("government_ids")
+}
+
+model AIPrediction {
+  id            String   @id @default(uuid())
+  predictionType String  // call_risk, website_safety, transaction_risk
+  inputData     Json
+  prediction    Json
+  confidence    Float
+  modelVersion  String
+  
+  createdAt     DateTime @default(now())
+  
+  @@map("ai_predictions")
+}
+
+model ThreatIntelligence {
+  id          String   @id @default(uuid())
+  threatType  String   // malware, phishing, social_engineering, scam_call
+  indicators  Json     // file hashes, domains, IPs, phone numbers
+  description String
+  severity    String   // low, medium, high, critical
+  isActive    Boolean  @default(true)
+  firstSeen   DateTime @default(now())
+  lastSeen    DateTime @default(now())
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("threat_intelligence")
+}

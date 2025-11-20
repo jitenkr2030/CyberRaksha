@@ -1,0 +1,88 @@
+{
+  "name": "CyberRaksha",
+  "displayName": "CyberRaksha",
+  "expo": {
+    "name": "CyberRaksha",
+    "slug": "cyber-raksha",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1976d2"
+    },
+    "updates": {
+      "fallbackToCacheTimeout": 0
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.cyberraksha.app",
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSCameraUsageDescription": "This app requires camera access for AI-powered threat detection",
+        "NSMicrophoneUsageDescription": "This app requires microphone access for call analysis",
+        "NSContactsUsageDescription": "This app requires contacts access for emergency contact features",
+        "NSLocationUsageDescription": "This app requires location access for emergency response",
+        "NSNotificationCenterUsageDescription": "This app requires notification access for real-time alerts",
+        "NSAppleMusicUsageDescription": "This app requires media access for call recording analysis",
+        "NSUserTrackingUsageDescription": "This app uses tracking to improve user experience and security",
+        "NSFaceIDUsageDescription": "This app uses Face ID for biometric authentication",
+        "UIRequiresPersistentWiFi": true,
+        "LSRequiresIPhoneOS": "13.0"
+      },
+      "bundle": {
+        "name": "CyberRaksha",
+        "identifier": "com.cyberraksha.app"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFFFFF"
+      },
+      "package": "com.cyberraksha.app",
+      "versionCode": 1,
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_CONTACTS",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_PHONE_STATE",
+        "android.permission.CALL_PHONE",
+        "android.permission.READ_SMS",
+        "android.permission.RECEIVE_SMS",
+        "android.permission.WAKE_LOCK",
+        "android.permission.VIBRATE",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.WRITE_CONTACTS",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.BIND_ACCESSIBILITY_SERVICE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-barcode-scanner",
+        {
+          "cameraPermission": "Allow CyberRaksha to access camera for QR code scanning"
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow CyberRaksha to access photos for analysis"
+        }
+      ]
+    ],
+    "scheme": "cyberraksha"
+  }
+}
